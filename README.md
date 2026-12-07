@@ -20,13 +20,96 @@ exp1_boolean_min_tb.v	Verilog testbench
 exp1_boolean_min.vcd	VCD waveform dump generated during simulation
 
 ## Verilog Program
+assign F = (~A) | B ;    // F = A' + B 
+endmodule
+module basic_gates (
+    input  wire a,
+    input  wire b,
+    output wire y_and,
+    output wire y_or,
+    output wire y_not
+);
 
+    assign y_and = a & b;   // AND gate
+    assign y_or  = a | b;   // OR gate
+    assign y_not = ~a;      // NOT gate (inverter)
+
+endmodule
+module tb2;input wire B, module fun (
+input wire A, 
+
+output wire F 
+); 
+
+    reg a, b;
+    wire y_and, y_or, y_not;
+
+    // Instantiate the design under test (DUT)
+    basic_gates uut (
+        .a(a),
+        .b(b),
+        .y_and(y_and),
+        .y_or(y_or),
+        .y_not(y_not)
+    );
+
+    initial begin
+        // ---- VCD dump setup ----
+        $dumpfile("basic_gates.vcd");   // name of the VCD file to be generated
+        $dumpvars(0, tb2);               // dump all signals in this testbench hierarchy
+
+        // ---- Apply all 4 input combinations ----
+        $monitor("Time=%0t a=%b b=%b | AND=%b OR=%b NOT(a)=%b", $time, a, b, y_and, y_or, y_not);
+
+        a = 0; b = 0; #10;
+        a = 0; b = 1; #10;
+        a = 1; b = 0; #10;
+        a = 1; b = 1; #10;
+
+        #10 $finish;
+#10;
+    end
+
+endmodule
 
 
 ## TestBench Program
 
 
+module tb;
 
+    reg A, B;
+    wire F;
+
+    // Instantiate the Design Under Test (DUT)
+    fun uut (
+        .A(A),
+        .B(B),
+        .F(F)
+    );
+
+    initial begin
+
+        // VCD waveform dump setup
+        $dumpfile("fun.vcd");
+        $dumpvars(0, tb);
+
+        // Monitor input and output signals
+        $monitor("Time=%0t A=%b B=%b | F=%b",
+                 $time, A, B, F);
+
+        // Apply all input combinations
+        A = 0; B = 0; #10;
+        A = 0; B = 1; #10;
+        A = 1; B = 0; #10;
+        A = 1; B = 1; #10;
+
+        // Finish simulation
+        #10 $finish;
+
+    end
+
+endmodule
 
 
 
@@ -85,6 +168,7 @@ and successfully implemented using Verilog HDL.
 
 ## OUTPUT
 
+<img width="1846" height="857" alt="Screenshot 2026-12-07 180845" src="https://github.com/user-attachments/assets/4018b2da-08fb-4008-9f1d-248ef71dc5f9" />
 
 
 The design was compiled and simulated using Synopsys VCS, and the functionality was verified using DVE waveform analysis.
